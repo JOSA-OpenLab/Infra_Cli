@@ -1,0 +1,8 @@
+tasks:
+  - type: terraform
+    name: infra
+    path: ./infra
+  - type: docker
+    name: backend
+    image: backend:latest
+
