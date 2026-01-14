@@ -1,8 +1,21 @@
 tasks:
+  # Terraform infrastructure provisioning
   - type: terraform
-    name: infra
+    name: provision-infrastructure
     path: ./infra
-  - type: docker
-    name: backend
-    image: backend:latest
+    command: plan
 
+  # Docker container management
+  - type: docker
+    name: build-backend
+    image: backend:latest
+    action: build
+    tag: backend:v1.0
+
+  # Python scripts for automation
+  - type: python
+    name: run-health-check
+    script: ./scripts/health_check.py
+    args:
+      - --verbose
+      - --timeout=30
