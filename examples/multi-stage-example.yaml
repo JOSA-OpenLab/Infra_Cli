@@ -1,0 +1,55 @@
+tasks:
+  # Stage 1: Initialize infrastructure
+  - type: terraform
+    name: terraform-init
+    path: ./infrastructure
+    command: init
+
+  - type: terraform
+    name: terraform-plan
+    path: ./infrastructure
+    command: plan
+
+  # Stage 2: Build containers
+  - type: docker
+    name: build-backend
+    image: backend
+    action: build
+    tag: backend:v1.0
+
+  - type: docker
+    name: build-frontend
+    image: frontend
+    action: build
+    tag: frontend:v1.0
+
+  # Stage 3: Pre-deployment checks
+  - type: python
+    name: validate-config
+    script: ./scripts/validate.py
+    args:
+      - --env=production
+
+  # Stage 4: Apply infrastructure
+  - type: terraform
+    name: terraform-apply
+    path: ./infrastructure
+    command: apply
+
+  # Stage 5: Run containers
+  - type: docker
+    name: run-backend
+    image: backend:v1.0
+    action: run
+
+  - type: docker
+    name: run-frontend
+    image: frontend:v1.0
+    action: run
+
+  # Stage 6: Post-deployment verification
+  - type: python
+    name: smoke-tests
+    script: ./scripts/smoke_test.py
+    args:
+      - --timeout=60
